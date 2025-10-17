@@ -1,0 +1,23 @@
+ion-content {
+  --background: transparent !important;
+}
+
+#map {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10 !important;
+}
+
+/* 🔴 Marqueur rouge visible */
+.pulse-marker {
+  width: 30px;
+  height: 30px;
+  background-color: red;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+  z-index: 99999 !important;
+  position: relative;
+}

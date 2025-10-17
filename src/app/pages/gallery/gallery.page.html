@@ -1,0 +1,93 @@
+<ion-header class="main-header glass">
+  <ion-toolbar class="toolbar-center">
+    <ion-title>SmartGallery</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- 🧠 Introduction -->
+  <section class="intro-section">
+    <h2>Votre galerie intelligente</h2>
+    <p>Capturez, importez et géolocalisez vos plus beaux moments</p>
+  </section>
+
+  <!-- ⚙️ Actions principales -->
+  <section class="actions" *ngIf="!showCamera && !showPreview">
+    <ion-button expand="block" class="btn-primary" (click)="openCamera()">Faire un selfie 🤳</ion-button>
+
+    <ion-button expand="block" class="btn-secondary" (click)="openFileSelector()">Choisir une photo</ion-button>
+    <input #fileInput type="file" accept="image/*" hidden (change)="selectPhoto($event)" />
+
+        <ion-button expand="block" class="btn-location" (click)="getLocation()">
+      Activer la localisation 📍
+    </ion-button>
+
+  </section>
+
+  <!-- 🗺️ Carte affichée après clic -->
+  <section class="map-section fade-in" *ngIf="showMap && !showCamera && !showPreview">
+    <h3>📍 Ma position actuelle</h3>
+    <div #mapContainer id="mapContainer" class="map-container"></div>
+  </section>
+
+  <!-- 🎥 Caméra -->
+  <section *ngIf="showCamera" class="camera-section fade-in">
+    <video #video autoplay playsinline></video>
+    <ion-button expand="block" color="success" (click)="capturePhoto()">Capturer</ion-button>
+    <ion-button fill="clear" color="light" expand="block" (click)="stopCamera()">Annuler</ion-button>
+  </section>
+
+  <!-- 🖼️ Prévisualisation -->
+  <section *ngIf="showPreview && previewPhoto && !showCamera" class="preview fade-in">
+    <ion-card>
+      <img [src]="previewPhoto" alt="Prévisualisation" />
+      <ion-card-content>
+        <ion-button color="success" expand="block" (click)="confirmPhoto()">Ajouter à la galerie</ion-button>
+        <ion-button fill="clear" color="medium" expand="block" (click)="cancelPreview()">Annuler</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </section>
+
+  <!-- 📸 Galerie -->
+  <section *ngIf="photos.length > 0 && !showCamera && !showPreview" class="gallery fade-in">
+    <div *ngFor="let photo of photos" class="photo-card glass">
+      <img [src]="photo.url" alt="photo" class="photo-img" />
+
+      <div class="photo-info">
+        <span>{{ photo.date | date: 'short' }}</span>
+        <p class="loc">{{ photo.location }}</p>
+      </div>
+
+      <div class="photo-actions">
+        <!-- ❤️ Like -->
+        <button class="like-btn" (click)="onLike(photo)">
+          <ion-icon [name]="photo.liked ? 'heart' : 'heart-outline'" [class.liked]="photo.liked"></ion-icon>
+          <span>{{ photo.likes }}</span>
+        </button>
+
+        <!-- ⬇️ Télécharger -->
+        <ion-button
+          *ngIf="!isMobile"
+          fill="clear"
+          color="success"
+          size="small"
+          (click)="manualDownloadPhoto(photo)"
+        >
+          ⬇️ Télécharger
+        </ion-button>
+
+        <!-- 🗑️ Supprimer -->
+        <ion-button
+          fill="clear"
+          color="danger"
+          size="small"
+          (click)="deletePhoto(photo.id)"
+        >
+          Supprimer
+        </ion-button>
+      </div>
+    </div>
+  </section>
+
+  <canvas #canvas hidden></canvas>
+</ion-content>
